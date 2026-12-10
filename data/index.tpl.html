@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Fitting</title>
+<meta name="claude:search" content="An online shop for pre-owned luxury menswear: jackets, knitwear, suits, trousers, shoes and accessories from Italian and European labels. Shoppers browse a photo grid, filter by category, size and brand, sort by price, and open a piece to see its size, condition, retail price and shipping before asking to buy. It looks like a clean boutique lookbook with large photos on white.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, confident boutique; the clothes do the talking.
+   IDEA: a tailor's swing ticket — each piece carries a tag with size, condition, price.
+   PICTURE: a three-photo window display of the headline pieces, filling the top screen.
+   COLOUR and TYPE: white ground, near-black ink, one oxblood accent; Instrument Serif titles, Inter Tight body.
+   LAYOUT: display window, then sticky filter rail, then an even photo grid; detail opens as a sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#171512,#efebe5);--mute:light-dark(#6b655d,#a49d93);--line:light-dark(#e6e1da,#2c2925);--card:light-dark(#f4f1ec,#1d1b19);--acc:light-dark(#7a1f2b,#e0808c);--accink:light-dark(#fff,#1a0b0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;border-bottom:1px solid var(--line)}
+.logo{font-family:"Bodoni Moda",Didot,"Bodoni 72",serif;font-weight:500;font-size:21px;letter-spacing:.2em;text-transform:uppercase;line-height:1}
+.top nav{display:flex;gap:20px;font-size:15px;color:var(--mute)}
+.top nav a{color:inherit;text-decoration:none}.top nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(24px,4vw,56px)}
+.hero h1{font-size:clamp(38px,5.4vw,56px);margin:0 0 16px}
+.hero p{color:var(--mute);margin:0 0 24px;max-width:40ch}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 28px;padding:0;list-style:none}
+.facts b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:32px;line-height:1}
+.facts span{font-size:13px;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
+.window{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:clamp(340px,46vw,560px)}
+.window button{position:relative;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--card);cursor:pointer}
+.window button:first-child{grid-row:span 2}
+.window img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.window button:hover img{transform:scale(1.03)}
+.window .tag{position:absolute;left:12px;bottom:12px;background:var(--bg);color:var(--ink);padding:6px 10px;border-radius:4px;font-size:13px;text-align:left;box-shadow:0 2px 10px #0002}
+.window .tag b{font-weight:600}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.window{height:clamp(300px,90vw,460px)}.top nav{display:none}}
+</style>
+<header class="wrap top"><div class="logo" id="shopName">Second Fitting</div><nav><a href="#shop">Shop</a><a href="#how">How buying works</a><a href="https://www.instagram.com/secondfitting.la/">Instagram</a><a href="#contact">Contact</a></nav></header>
+<section class="wrap hero">
+  <div>
+    <h1>Serious menswear, honestly priced</h1>
+    <p>Pre-owned and unworn pieces from Brunello Cucinelli, Loro Piana, Zegna, Valstar and more. Every piece photographed and described as it is.</p>
+    <ul class="facts"><li><b id="fCount">–</b><span>pieces in stock</span></li><li><b id="fOff">–</b><span>average off retail</span></li><li><b id="fBrands">–</b><span>labels</span></li></ul>
+    <a class="cta" href="#shop">Browse the rail</a>
+  </div>
+  <div class="window" id="window"></div>
+</section>
+
+<style>
+.rail{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.rail .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap}
+.ctrls input,.ctrls select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.ctrls input{width:180px}.ctrls select{max-width:180px}
+@media(max-width:600px){.ctrls{width:100%}.ctrls>*{flex:1 1 30%;max-width:none!important}.ctrls input{width:100%;flex-basis:100%}}
+</style>
+<div class="rail" id="shop"><div class="wrap">
+  <div class="chips" id="cats" role="group" aria-label="Category"></div>
+  <div class="ctrls">
+    <input id="q" type="search" placeholder="Search brand or piece" aria-label="Search">
+    <select id="brand" aria-label="Brand"><option value="">All brands</option></select>
+    <select id="size" aria-label="Size"><option value="">All sizes</option></select>
+    <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="off">Biggest saving</option></select>
+  </div>
+</div></div>
+
+<style>
+.meta{display:flex;justify-content:space-between;gap:12px;padding:18px 0 6px;color:var(--mute);font-size:14px}
+.meta button{border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px 18px;padding:10px 0 56px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+.card{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none}
+.ph{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--card)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .ph img{transform:scale(1.04)}
+.badge{position:absolute;top:10px;left:10px;background:var(--acc);color:var(--accink);font-size:12px;font-weight:600;padding:3px 8px;border-radius:3px}
+.card .br{font-size:13px;font-weight:600}
+.card .nm{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.card .pr{display:flex;gap:8px;align-items:baseline;font-size:16px;white-space:nowrap;flex-wrap:wrap}
+.card .pr s{color:var(--mute);font-size:13px}
+.card .sz{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);padding-bottom:8px}
+</style>
+<main class="wrap">
+  <div class="meta"><span id="count"></span><button id="reset" hidden>Clear filters</button></div>
+  <div class="grid" id="grid"></div>
+  <div style="text-align:center;padding:0 0 56px"><button class="chip" id="more" hidden></button></div>
+</main>
+
+<style>
+.how{background:var(--card);padding:clamp(32px,5vw,64px) 0}
+.how h2{font-size:clamp(32px,4vw,44px);margin:0 0 24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin:0;padding:0;list-style:none}
+.steps b{display:block;font-weight:600;margin-bottom:4px}
+.steps span{color:var(--mute);font-size:15px}
+footer{padding:32px 0 48px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+<section class="how" id="how"><div class="wrap">
+  <h2>How buying works</h2>
+  <ul class="steps">
+    <li><b>Pick a piece</b><span>Open any item to see its size, condition, original retail and shipping cost.</span></li>
+    <li><b>Ask to buy</b><span>Send a quick message with the item name. Each piece is one of one, so first to pay gets it.</span></li>
+    <li><b>Pay securely</b><span>You'll get a card or PayPal payment link for that item, with tracked shipping added.</span></li>
+    <li><b>Shipped tracked</b><span>Packed with care and shipped within two business days, with tracking.</span></li>
+  </ul>
+</div></section>
+<footer class="wrap" id="contact"><span>© <span id="yr"></span> <span class="shopName2">Second Fitting</span> · Los Angeles</span><span><a href="https://www.instagram.com/secondfitting.la/" style="color:inherit">Instagram @secondfitting.la</a> · <span id="contactLine">hello@thesecondfitting.com</span></span></footer>
+
+<style>
+dialog{border:0;padding:0;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#0008}
+.sheet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.sheet img{width:100%;height:100%;max-height:calc(100dvh - 24px);object-fit:cover;display:block;background:var(--card)}
+.info{padding:28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.info h2{font-size:32px;margin:0}
+.info .brand{font-weight:600;font-size:14px}
+.info .price{font-size:28px;font-family:"Instrument Serif",serif;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.info .price s{font-size:16px;color:var(--mute);font-family:"Inter Tight",sans-serif}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}
+.info dt{color:var(--mute)}.info dd{margin:0}
+.buy{min-height:50px;border:0;border-radius:999px;background:var(--acc);color:var(--accink);font-weight:600;cursor:pointer;font-size:16px}
+.ghost{min-height:44px;border:1px solid var(--line);border-radius:999px;background:none;cursor:pointer}
+.msg{display:none;background:var(--card);border-radius:8px;padding:14px;font-size:14px}
+.msg.on{display:block}
+.msg textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter Tight",sans-serif;resize:vertical}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;box-shadow:0 2px 10px #0003}
+@media(max-width:700px){.sheet{grid-template-columns:1fr}.sheet img{max-height:56vh}.info{padding:20px}}
+</style>
+<dialog id="dlg" aria-label="Item details"><div style="position:relative">
+  <button class="x" id="close" aria-label="Close">×</button>
+  <div class="sheet"><img id="dImg" alt=""><div class="info">
+    <div><div class="brand" id="dBrand"></div><h2 id="dName"></h2></div>
+    <div class="price" id="dPrice"></div>
+    <dl id="dSpecs"></dl>
+    <button class="buy" id="dBuy">Ask to buy</button>
+    <a id="dLink" href="#" style="font-size:14px;color:var(--mute)">Open this piece's own page</a>
+    <div class="msg" id="dMsg"><p style="margin:0 0 8px" id="dMsgHead"></p><textarea id="dText" aria-label="Message"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="ghost" id="dCopy" style="padding:0 18px">Copy message</button><a class="ghost" id="dMail" style="display:none;align-items:center;padding:0 18px;text-decoration:none;color:inherit">Open email</a></div></div>
+  </div></div>
+</div></dialog>
+
+<script>
+{
+const SHOP={name:"Second Fitting",email:"hello@thesecondfitting.com"};
+const ITEMS=__ITEMS__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const off=i=>i.r&&i.r>i.p?Math.round((1-i.p/i.r)*100):0;
+ITEMS.forEach((it,k)=>it.k=k);
+
+for(const e of document.querySelectorAll('#shopName,.shopName2'))e.textContent=SHOP.name;
+document.title=SHOP.name;
+$('yr').textContent=new Date().getFullYear();
+if(SHOP.email)$('contactLine').textContent=SHOP.email;
+
+$('fCount').textContent=ITEMS.length;
+const offs=ITEMS.map(off).filter(Boolean);
+$('fOff').textContent=Math.round(offs.reduce((a,b)=>a+b,0)/offs.length)+'%';
+$('fBrands').textContent=new Set(ITEMS.map(i=>i.b)).size;
+
+const feat=['206644306782','206747805142','206711026674'].map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);
+$('window').innerHTML=feat.map(i=>`<button data-k="${i.k}" aria-label="${esc(i.b)}"><img src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}"><span class="tag"><b>${esc(i.b)}</b> · ${usd(i.p)}</span></button>`).join('');
+
+const cats=['All','Outerwear','Knitwear','Shirts','Trousers','Tailoring','Shoes','Accessories'].filter(c=>c==='All'||ITEMS.some(i=>i.cat===c));
+let st={cat:'All',q:'',size:'',brand:'',sort:'new'};let shown=48;
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+ITEMS.forEach(i=>{const m=(i.d||'').match(/(\w{3})-(\d{2})-(\d{2})/);i.t=m?new Date(2000+ +m[3],MON[m[1]],+m[2]).getTime():0;if(!i.b)i.b='';});
+try{Object.assign(st,JSON.parse(localStorage.getItem('shopFilters')||'{}'))}catch(e){}
+if(!cats.includes(st.cat))st.cat='All';
+$('cats').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}">${c}${c==='All'?'':' · '+ITEMS.filter(i=>i.cat===c).length}</button>`).join('');
+const norm=s=>{const m=s.match(/\b(XS|S|M|L|XL|XXL)\b/);return m?m[1]:/^(US )?\d+$|US 1\d|^\d+x\d+$/.test(s)?null:null};
+const sizeKey=i=>{const s=i.s.toUpperCase();if(/US 11/.test(s))return 'Shoes US 11';if(/^\d{2}X\d{2}$/.test(s))return 'Waist '+s.slice(0,2);if(/^\d{2}R$/.test(s))return 'Suit '+s;const m=s.match(/\b(XS|S|M|L|XL|XXL)\b/)||s.match(/M\/L|M-L|L\/XL|L-XL/);if(m)return m[0].replace('-','/');const it=s.match(/IT\s?(\d{2})/);if(it)return 'IT '+it[1];return 'Other'};
+ITEMS.forEach(i=>i.sk=sizeKey(i));
+const order=['XS','S','M','M/L','L','L/XL','XL','XXL'];
+const sizes=[...new Set(ITEMS.map(i=>i.sk))].sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)});
+$('size').insertAdjacentHTML('beforeend',sizes.map(s=>`<option>${esc(s)}</option>`).join(''));
+const brands=[...new Set(ITEMS.map(i=>i.b).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+$('brand').insertAdjacentHTML('beforeend',brands.map(b=>`<option>${esc(b)}</option>`).join(''));
+$('brand').value=brands.includes(st.brand)?st.brand:'';st.brand=$('brand').value;
+$('q').value=st.q;$('size').value=sizes.includes(st.size)?st.size:'';$('sort').value=st.sort;st.size=$('size').value;
+
+function render(){
+  for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.c===st.cat);
+  const q=st.q.trim().toLowerCase();
+  let L=ITEMS.filter(i=>(st.cat==='All'||i.cat===st.cat)&&(!st.size||i.sk===st.size)&&(!st.brand||i.b===st.brand)&&(!q||(i.b+' '+i.n).toLowerCase().includes(q)));
+  if(st.sort==='new')L.sort((a,b)=>b.t-a.t);else if(st.sort==='lo')L.sort((a,b)=>a.p-b.p);else if(st.sort==='hi')L.sort((a,b)=>b.p-a.p);else if(st.sort==='off')L.sort((a,b)=>off(b)-off(a));
+  $('count').textContent=L.length+' of '+ITEMS.length+' pieces';
+  $('reset').hidden=st.cat==='All'&&!st.size&&!st.brand&&!q;
+  const total=L.length;L=L.slice(0,shown);
+  $('grid').innerHTML=L.length?L.map(i=>`<a class="card" data-k="${i.k}" href="p/${esc(i.slug)}.html"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}">${off(i)>=50?`<span class="badge">${off(i)}% off retail</span>`:''}</div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr">${usd(i.p)}${i.r?`<s>${usd(i.r)}</s>`:''}${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`).join(''):`<div class="empty">Nothing matches. Try another size or clear the filters.</div>`;
+  $('more').hidden=total<=shown;$('more').textContent='Show more · '+(total-shown)+' left';
+  try{localStorage.setItem('shopFilters',JSON.stringify(st))}catch(e){}
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.cat=b.dataset.c;shown=48;render()}});
+$('brand').addEventListener('change',e=>{st.brand=e.target.value;shown=48;render()});
+$('more').addEventListener('click',()=>{shown+=48;render()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;shown=48;render()});
+$('size').addEventListener('change',e=>{st.size=e.target.value;shown=48;render()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+$('reset').addEventListener('click',()=>{st={cat:'All',q:'',size:'',brand:'',sort:st.sort};shown=48;$('q').value='';$('size').value='';$('brand').value='';render()});
+
+const dlg=$('dlg');let cur=null;
+function open(k){
+  const i=ITEMS[k];cur=i;
+  $('dImg').src=i.img;$('dImg').alt=i.b+' '+i.n;
+  $('dBrand').textContent=i.b||i.cat;$('dName').textContent=i.n;
+  $('dPrice').innerHTML=usd(i.p)+(i.r?`<s>Retail ${usd(i.r)}</s>`:'');
+  $('dSpecs').innerHTML=[['Size',i.s||'See photos'],['Condition',i.c],['Category',i.cat],['Shipping',i.sh?usd(i.sh)+' (US, tracked)':'Tracked from Los Angeles, quoted with your payment link'],off(i)?['Saving',off(i)+'% off retail']:null].filter(Boolean).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+  $('dMsg').classList.remove('on');$('dLink').href='p/'+i.slug+'.html';
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();open(+c.dataset.k)}});
+$('close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('dBuy').addEventListener('click',()=>{
+  const i=cur;const txt=`Hi, I'd like to buy the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} for ${usd(i.p)}, item ${i.id}. Please send me a payment link with shipping.`;
+  $('dText').value=txt;
+  $('dMsgHead').textContent=SHOP.email?'Send this to '+SHOP.email+':':'Copy this message. The shop email will appear here soon.';
+  const m=$('dMail');if(SHOP.email){m.style.display='inline-flex';m.href='mailto:'+SHOP.email+'?subject='+encodeURIComponent('Buying: '+i.b+' '+i.n)+'&body='+encodeURIComponent(txt)}else m.style.display='none';
+  $('dMsg').classList.add('on');
+});
+$('dCopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('dText').value);e.target.textContent='Copied'}catch(err){$('dText').select();e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy message',1800)});
+render();
+}
+</script>
+</body>
+</html>
