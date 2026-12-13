@@ -52,7 +52,7 @@ button,input,select{font:inherit;color:inherit}
   <div>
     <h1>Serious menswear, honestly priced</h1>
     <p>Pre-owned and unworn pieces from Brunello Cucinelli, Loro Piana, Zegna, Valstar and more. Every piece photographed and described as it is.</p>
-    <ul class="facts"><li><b id="fCount">–</b><span>pieces in stock</span></li><li><b id="fOff">–</b><span>average off retail</span></li><li><b id="fBrands">–</b><span>labels</span></li></ul>
+    <ul class="facts"><li><b id="fCount">–</b><span>pieces in stock</span></li><li><b id="fOff">–</b><span>average off retail</span></li><li><b id="fBrands">–</b><span>labels</span></li><li id="fSoldLi" hidden><b><a href="#" id="fSold" style="color:inherit">–</a></b><span>sold since September</span></li></ul>
     <a class="cta" href="#shop">Browse the rail</a>
   </div>
   <div class="window" id="window"></div>
@@ -95,6 +95,10 @@ button,input,select{font:inherit;color:inherit}
 .card .pr{display:flex;gap:8px;align-items:baseline;font-size:16px;white-space:nowrap;flex-wrap:wrap}
 .card .pr s{color:var(--mute);font-size:13px}
 .card .sz{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.card.sold .ph img{filter:grayscale(.35) brightness(.92)}
+.soldmark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.soldmark span{transform:rotate(-14deg);border:3px solid #fff;color:#fff;background:#7a1f2bd9;font:600 clamp(22px,3.4vw,34px)/1 "Inter Tight",sans-serif;letter-spacing:.24em;padding:10px 18px 10px 24px;border-radius:4px;box-shadow:0 6px 20px #0004}
+.card .pr .sl{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);padding-bottom:8px}
 </style>
@@ -144,7 +148,7 @@ dialog::backdrop{background:#0008}
 .msg{display:none;background:var(--card);border-radius:8px;padding:14px;font-size:14px}
 .msg.on{display:block}
 .msg textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter Tight",sans-serif;resize:vertical}
-.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;box-shadow:0 2px 10px #0003}
+.x{position:absolute;z-index:3;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;box-shadow:0 2px 10px #0003}
 @media(max-width:700px){.sheet{grid-template-columns:1fr}.slides{height:60vh}.info{padding:20px}}
 </style>
 <dialog id="dlg" aria-label="Item details"><div style="position:relative">
@@ -163,11 +167,13 @@ dialog::backdrop{background:#0008}
 {
 const SHOP={name:"Second Fitting",email:"hello@thesecondfitting.com"};
 const ITEMS=__ITEMS__;
+const SOLD=__SOLD__;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const off=i=>i.r&&i.r>i.p?Math.round((1-i.p/i.r)*100):0;
-ITEMS.forEach((it,k)=>it.k=k);
+ITEMS.forEach((it,k)=>it.k=k);SOLD.forEach((it,k)=>{it.k='s'+k;it.sold=1});
+const byK=k=>String(k)[0]==='s'?SOLD[+String(k).slice(1)]:ITEMS[+k];
 
 for(const e of document.querySelectorAll('#shopName,.shopName2'))e.textContent=SHOP.name;
 document.title=SHOP.name;
@@ -178,20 +184,22 @@ $('fCount').textContent=ITEMS.length;
 const offs=ITEMS.map(off).filter(Boolean);
 $('fOff').textContent=Math.round(offs.reduce((a,b)=>a+b,0)/offs.length)+'%';
 $('fBrands').textContent=new Set(ITEMS.map(i=>i.b)).size;
+if(SOLD.length){$('fSoldLi').hidden=false;$('fSold').textContent=SOLD.length;$('fSold').addEventListener('click',e=>{e.preventDefault();st.cat='Sold';shown=48;render();$('grid').scrollIntoView({behavior:'smooth'})})}
 
 const feat=['206644306782','206747805142','206711026674'].map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);
 $('window').innerHTML=feat.map(i=>`<button data-k="${i.k}" aria-label="${esc(i.b)}"><img src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}"><span class="tag"><b>${esc(i.b)}</b> · ${usd(i.p)}</span></button>`).join('');
 
-const cats=['All','Outerwear','Knitwear','Shirts','Trousers','Tailoring','Shoes','Accessories'].filter(c=>c==='All'||ITEMS.some(i=>i.cat===c));
+const cats=['All','Outerwear','Knitwear','Shirts','Trousers','Tailoring','Shoes','Accessories'].filter(c=>c==='All'||ITEMS.some(i=>i.cat===c)).concat(SOLD.length?['Sold']:[]);
 let st={cat:'All',q:'',size:'',brand:'',sort:'new'};let shown=48;
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+SOLD.forEach(i=>{const m=(i.sd||'').match(/(\w{3})-(\d{2})-(\d{2})/);i.t=m?new Date(2000+ +m[3],MON[m[1]],+m[2]).getTime():0;i.p=0});
 ITEMS.forEach(i=>{const m=(i.d||'').match(/(\w{3})-(\d{2})-(\d{2})/);i.t=m?new Date(2000+ +m[3],MON[m[1]],+m[2]).getTime():0;if(!i.b)i.b='';});
 try{Object.assign(st,JSON.parse(localStorage.getItem('shopFilters')||'{}'))}catch(e){}
 if(!cats.includes(st.cat))st.cat='All';
-$('cats').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}">${c}${c==='All'?'':' · '+ITEMS.filter(i=>i.cat===c).length}</button>`).join('');
+$('cats').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}">${c}${c==='All'?'':' · '+(c==='Sold'?SOLD.length:ITEMS.filter(i=>i.cat===c).length)}</button>`).join('');
 const norm=s=>{const m=s.match(/\b(XS|S|M|L|XL|XXL)\b/);return m?m[1]:/^(US )?\d+$|US 1\d|^\d+x\d+$/.test(s)?null:null};
 const sizeKey=i=>{const s=i.s.toUpperCase();if(/US 11/.test(s))return 'Shoes US 11';if(/^\d{2}X\d{2}$/.test(s))return 'Waist '+s.slice(0,2);if(/^\d{2}R$/.test(s))return 'Suit '+s;const m=s.match(/\b(XS|S|M|L|XL|XXL)\b/)||s.match(/M\/L|M-L|L\/XL|L-XL/);if(m)return m[0].replace('-','/');const it=s.match(/IT\s?(\d{2})/);if(it)return 'IT '+it[1];return 'Other'};
-ITEMS.forEach(i=>i.sk=sizeKey(i));
+ITEMS.forEach(i=>i.sk=sizeKey(i));SOLD.forEach(i=>i.sk=sizeKey(i));
 const order=['XS','S','M','M/L','L','L/XL','XL','XXL'];
 const sizes=[...new Set(ITEMS.map(i=>i.sk))].sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)});
 $('size').insertAdjacentHTML('beforeend',sizes.map(s=>`<option>${esc(s)}</option>`).join(''));
@@ -203,12 +211,12 @@ $('q').value=st.q;$('size').value=sizes.includes(st.size)?st.size:'';$('sort').v
 function render(){
   for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.c===st.cat);
   const q=st.q.trim().toLowerCase();
-  let L=ITEMS.filter(i=>(st.cat==='All'||i.cat===st.cat)&&(!st.size||i.sk===st.size)&&(!st.brand||i.b===st.brand)&&(!q||(i.b+' '+i.n).toLowerCase().includes(q)));
-  if(st.sort==='new')L.sort((a,b)=>b.t-a.t);else if(st.sort==='lo')L.sort((a,b)=>a.p-b.p);else if(st.sort==='hi')L.sort((a,b)=>b.p-a.p);else if(st.sort==='off')L.sort((a,b)=>off(b)-off(a));
-  $('count').textContent=L.length+' of '+ITEMS.length+' pieces';
+  const SO=st.cat==='Sold';let L=(SO?SOLD:ITEMS).filter(i=>(SO||st.cat==='All'||i.cat===st.cat)&&(!st.size||i.sk===st.size)&&(!st.brand||i.b===st.brand)&&(!q||(i.b+' '+i.n).toLowerCase().includes(q)));
+  if(SO)L.sort((a,b)=>b.t-a.t);else if(st.sort==='new')L.sort((a,b)=>b.t-a.t);else if(st.sort==='lo')L.sort((a,b)=>a.p-b.p);else if(st.sort==='hi')L.sort((a,b)=>b.p-a.p);else if(st.sort==='off')L.sort((a,b)=>off(b)-off(a));
+  $('count').textContent=SO?L.length+' pieces sold since September 2026':L.length+' of '+ITEMS.length+' pieces';
   $('reset').hidden=st.cat==='All'&&!st.size&&!st.brand&&!q;
   const total=L.length;L=L.slice(0,shown);
-  $('grid').innerHTML=L.length?L.map(i=>`<a class="card" data-k="${i.k}" href="p/${esc(i.slug)}.html"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}">${off(i)>=50?`<span class="badge">${off(i)}% off retail</span>`:''}</div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr">${usd(i.p)}${i.r?`<s>${usd(i.r)}</s>`:''}${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`).join(''):`<div class="empty">Nothing matches. Try another size or clear the filters.</div>`;
+  $('grid').innerHTML=L.length?L.map(i=>i.sold?`<a class="card sold" data-k="${i.k}" href="#"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)} (sold)"><span class="soldmark"><span>SOLD</span></span></div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr"><span class="sl">Sold</span>${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`:`<a class="card" data-k="${i.k}" href="p/${esc(i.slug)}.html"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}">${off(i)>=50?`<span class="badge">${off(i)}% off retail</span>`:''}</div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr">${usd(i.p)}${i.r?`<s>${usd(i.r)}</s>`:''}${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`).join(''):`<div class="empty">Nothing matches. Try another size or clear the filters.</div>`;
   $('more').hidden=total<=shown;$('more').textContent='Show more · '+(total-shown)+' left';
   try{localStorage.setItem('shopFilters',JSON.stringify(st))}catch(e){}
 }
@@ -222,15 +230,15 @@ $('reset').addEventListener('click',()=>{st={cat:'All',q:'',size:'',brand:'',sor
 
 const dlg=$('dlg');let cur=null;
 function open(k){
-  const i=ITEMS[k];cur=i;
+  const i=byK(k);cur=i;
   const ph=i.ph&&i.ph.length?i.ph:[i.img];$('dSlides').innerHTML=ph.map((u,k)=>`<img src="${esc(u)}" alt="${esc(i.b+' '+i.n+' photo '+(k+1))}" ${k?'loading="lazy"':''}>`).join('');$('dSlides').scrollLeft=0;$('dCnt').textContent='1 / '+ph.length;for(const b of [$('dPrev'),$('dNext'),$('dCnt')])b.hidden=ph.length<2;
   $('dBrand').textContent=i.b||i.cat;$('dName').textContent=i.n;
-  $('dPrice').innerHTML=usd(i.p)+(i.r?`<s>Retail ${usd(i.r)}</s>`:'');
-  $('dSpecs').innerHTML=[['Size',i.s||'See photos'],['Condition',i.c],['Category',i.cat],['Shipping',i.sh?usd(i.sh)+' (US, tracked)':'Tracked from Los Angeles, quoted with your payment link'],off(i)?['Saving',off(i)+'% off retail']:null].filter(Boolean).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
-  $('dMsg').classList.remove('on');$('dLink').href='p/'+i.slug+'.html';
+  $('dPrice').innerHTML=i.sold?'<span style="letter-spacing:.14em;text-transform:uppercase;color:var(--acc)">Sold</span>':usd(i.p)+(i.r?`<s>Retail ${usd(i.r)}</s>`:'');
+  $('dSpecs').innerHTML=i.sold?[['Size',i.s||'See photos'],['Category',i.cat],['Status','Sold. Ask and we\'ll tell you when something similar comes in.']].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join(''):[['Size',i.s||'See photos'],['Condition',i.c],['Category',i.cat],['Shipping',i.sh?usd(i.sh)+' (US, tracked)':'Tracked from Los Angeles, quoted with your payment link'],off(i)?['Saving',off(i)+'% off retail']:null].filter(Boolean).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+  $('dMsg').classList.remove('on');$('dLink').hidden=!!i.sold;if(!i.sold)$('dLink').href='p/'+i.slug+'.html';$('dBuy').textContent=i.sold?'Ask about similar pieces':'Ask to buy';
   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
 }
-document.addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();open(+c.dataset.k)}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){if((e.metaKey||e.ctrlKey||e.shiftKey)&&!c.classList.contains('sold'))return;e.preventDefault();open(c.dataset.k)}});
 $('close').addEventListener('click',()=>dlg.close());
 const sl=$('dSlides');const go=d=>{const w=sl.clientWidth;sl.scrollTo({left:Math.round(sl.scrollLeft/w+d)*w,behavior:'smooth'})};
 $('dPrev').addEventListener('click',()=>go(-1));$('dNext').addEventListener('click',()=>go(1));
@@ -238,10 +246,10 @@ sl.addEventListener('scroll',()=>{const n=sl.children.length;$('dCnt').textConte
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('dBuy').addEventListener('click',()=>{
-  const i=cur;const txt=`Hi, I'd like to buy the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} for ${usd(i.p)}, item ${i.id}. Please send me a payment link with shipping.`;
+  const i=cur;const txt=i.sold?`Hi, I saw the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} has sold. Do you have anything similar, or could you let me know if one comes in?`:`Hi, I'd like to buy the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} for ${usd(i.p)}, item ${i.id}. Please send me a payment link with shipping.`;
   $('dText').value=txt;
   $('dMsgHead').textContent=SHOP.email?'Send this to '+SHOP.email+':':'Copy this message. The shop email will appear here soon.';
-  const m=$('dMail');if(SHOP.email){m.style.display='inline-flex';m.href='mailto:'+SHOP.email+'?subject='+encodeURIComponent('Buying: '+i.b+' '+i.n)+'&body='+encodeURIComponent(txt)}else m.style.display='none';
+  const m=$('dMail');if(SHOP.email){m.style.display='inline-flex';m.href='mailto:'+SHOP.email+'?subject='+encodeURIComponent((i.sold?'Looking for: ':'Buying: ')+i.b+' '+i.n)+'&body='+encodeURIComponent(txt)}else m.style.display='none';
   $('dMsg').classList.add('on');
 });
 $('dCopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('dText').value);e.target.textContent='Copied'}catch(err){$('dText').select();e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy message',1800)});

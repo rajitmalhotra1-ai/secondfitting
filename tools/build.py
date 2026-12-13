@@ -21,7 +21,8 @@ def usd(n):
 tpl = open(os.path.join(ROOT, "data/index.tpl.html")).read()
 slim = [{k: v for k, v in o.items() if k not in ("t",)} for o in items]
 open(os.path.join(pub, "index.html"), "w").write(
-    tpl.replace("__ITEMS__", json.dumps(slim, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")))
+    tpl.replace("__ITEMS__", json.dumps(slim, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
+       .replace("__SOLD__", json.dumps(json.load(open(os.path.join(ROOT, "data/sold.json"))) if os.path.exists(os.path.join(ROOT, "data/sold.json")) else [], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")))
 
 # item pages
 os.makedirs(os.path.join(pub, "p"), exist_ok=True)
