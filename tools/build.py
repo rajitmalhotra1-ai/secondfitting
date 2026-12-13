@@ -34,7 +34,9 @@ CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#121110);--ink:light
 .top a.back{color:var(--mute);text-decoration:none;font-size:15px}
 .pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-block:clamp(24px,4vw,48px)}
 @media(max-width:760px){.pd{grid-template-columns:1fr}}
-.pd img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--card);display:block}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:var(--card);aspect-ratio:4/5}.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start;display:block}
+.thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:thin}.thumbs button{flex:0 0 64px;height:80px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--card);cursor:pointer;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .br{font-weight:600;font-size:15px}h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,42px);line-height:1.05;margin:4px 0 14px}
 .price{font-family:"Instrument Serif",serif;font-size:32px}.price s{font-family:"Inter Tight",sans-serif;font-size:16px;color:var(--mute);margin-left:10px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0}dt{color:var(--mute)}dd{margin:0}
@@ -66,11 +68,12 @@ for o in items:
 <style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<','\\u003c')}</script></head><body>
 <header class="wrap top"><a class="logo" href="/">Second Fitting</a><a class="back" href="/#shop">← All pieces</a></header>
-<main class="wrap pd"><img src="/ig/p/{o['id']}.jpg" alt="{e(title)}" width="1080" height="1350">
+<main class="wrap pd"><div class="gal"><div class="slides" id="s">{''.join(f'<img src="/{e(u)}" alt="{e(title)} photo {k+1}"' + (' loading="lazy"' if k else '') + '>' for k,u in enumerate(o.get('ph') or [o['img']]))}</div>{'<div class="thumbs">' + ''.join(f'<button data-i="{k}"><img src="/{e(u)}" alt="" loading="lazy"></button>' for k,u in enumerate(o.get('ph'))) + '</div>' if len(o.get('ph') or [])>1 else ''}</div>
 <div><div class="br">{e(o['b'] or o['cat'])}</div><h1>{e(o['n'])}</h1><div class="price">{usd(o['p'])}{retail}</div>
 <dl>{''.join(f'<dt>{e(a)}</dt><dd>{e(b)}</dd>' for a,b in rows)}</dl>
 <a class="buy" href="{e(mail)}">Ask to buy</a>
 <p class="note">One of one. Email {EMAIL} or DM <a href="https://www.instagram.com/secondfitting.la/" style="color:inherit">@secondfitting.la</a> with item {o['id']}; you'll get a card or PayPal payment link.</p></div></main>
+<script>{{const s=document.getElementById("s");if(s)for(const b of document.querySelectorAll(".thumbs button"))b.addEventListener("click",()=>s.scrollTo({{left:+b.dataset.i*s.clientWidth,behavior:"smooth"}}))}}</script>
 <footer class="wrap">© Second Fitting · Los Angeles · {EMAIL}</footer></body></html>"""
     open(os.path.join(pub, "p", o['slug'] + ".html"), "w").write(page)
 
@@ -93,6 +96,7 @@ for o in items:
     out.append("<item>" + "".join([
         f"<g:id>{o['id']}</g:id>", f"<title>{x(title[:150])}</title>", f"<description>{x(desc)}</description>",
         f"<link>{SITE}/p/{o['slug']}.html</link>", f"<g:image_link>{SITE}/ig/p/{o['id']}.jpg</g:image_link>",
+        *[f"<g:additional_image_link>{SITE}/{u}</g:additional_image_link>" for u in (o.get('ph') or [])[1:11]],
         "<g:availability>in_stock</g:availability>", f"<g:price>{o['p']:.2f} USD</g:price>",
         f"<g:condition>{'new' if o['c'].lower().startswith('new') else 'used'}</g:condition>",
         f"<g:brand>{x(o['b'] or 'Second Fitting')}</g:brand>", "<g:identifier_exists>no</g:identifier_exists>",
