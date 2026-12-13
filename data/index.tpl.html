@@ -52,7 +52,7 @@ button,input,select{font:inherit;color:inherit}
   <div>
     <h1>Serious menswear, honestly priced</h1>
     <p>Pre-owned and unworn pieces from Brunello Cucinelli, Loro Piana, Zegna, Valstar and more. Every piece photographed and described as it is.</p>
-    <ul class="facts"><li><b id="fCount">–</b><span>pieces in stock</span></li><li><b id="fOff">–</b><span>average off retail</span></li><li><b id="fBrands">–</b><span>labels</span></li><li id="fSoldLi" hidden><b><a href="#" id="fSold" style="color:inherit">–</a></b><span>sold since September</span></li></ul>
+    <ul class="facts"><li><b id="fCount">–</b><span>pieces in stock</span></li><li><b id="fOff">–</b><span>average off retail</span></li><li><b id="fBrands">–</b><span>labels</span></li><li id="fSoldLi" hidden><b><a href="#" id="fSold" style="color:inherit">–</a></b><span>sold since 2025</span></li></ul>
     <a class="cta" href="#shop">Browse the rail</a>
   </div>
   <div class="window" id="window"></div>
@@ -213,7 +213,7 @@ function render(){
   const q=st.q.trim().toLowerCase();
   const SO=st.cat==='Sold';let L=(SO?SOLD:ITEMS).filter(i=>(SO||st.cat==='All'||i.cat===st.cat)&&(!st.size||i.sk===st.size)&&(!st.brand||i.b===st.brand)&&(!q||(i.b+' '+i.n).toLowerCase().includes(q)));
   if(SO)L.sort((a,b)=>b.t-a.t);else if(st.sort==='new')L.sort((a,b)=>b.t-a.t);else if(st.sort==='lo')L.sort((a,b)=>a.p-b.p);else if(st.sort==='hi')L.sort((a,b)=>b.p-a.p);else if(st.sort==='off')L.sort((a,b)=>off(b)-off(a));
-  $('count').textContent=SO?L.length+' pieces sold since September 2026':L.length+' of '+ITEMS.length+' pieces';
+  $('count').textContent=SO?L.length+' pieces sold since January 2025':L.length+' of '+ITEMS.length+' pieces';
   $('reset').hidden=st.cat==='All'&&!st.size&&!st.brand&&!q;
   const total=L.length;L=L.slice(0,shown);
   $('grid').innerHTML=L.length?L.map(i=>i.sold?`<a class="card sold" data-k="${i.k}" href="#"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)} (sold)"><span class="soldmark"><span>SOLD</span></span></div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr"><span class="sl">Sold</span>${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`:`<a class="card" data-k="${i.k}" href="p/${esc(i.slug)}.html"><div class="ph"><img loading="lazy" src="${esc(i.img)}" alt="${esc(i.b+' '+i.n)}">${off(i)>=50?`<span class="badge">${off(i)}% off retail</span>`:''}</div><div><div class="br">${esc(i.b||i.cat)}</div><div class="nm">${esc(i.n)}</div></div><div class="pr">${usd(i.p)}${i.r?`<s>${usd(i.r)}</s>`:''}${i.s?`<span class="sz">${esc(i.s)}</span>`:''}</div></a>`).join(''):`<div class="empty">Nothing matches. Try another size or clear the filters.</div>`;
