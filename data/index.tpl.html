@@ -246,7 +246,7 @@ sl.addEventListener('scroll',()=>{const n=sl.children.length;$('dCnt').textConte
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('dBuy').addEventListener('click',()=>{
-  const i=cur;const txt=i.sold?`Hi, I saw the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} has sold. Do you have anything similar, or could you let me know if one comes in?`:`Hi, I'd like to buy the ${i.b} ${i.n}${i.s?' (size '+i.s+')':''} for ${usd(i.p)}, item ${i.id}. Please send me a payment link with shipping.`;
+  const i=cur;const nm=(i.b+' '+i.n).trim().replace(/^The /,'');const txt=i.sold?`Hi, I saw the ${nm}${i.s?' (size '+i.s+')':''} has sold. Do you have anything similar, or could you let me know if one comes in?`:`Hi, I'd like to buy the ${nm}${i.s?' (size '+i.s+')':''} for ${usd(i.p)}, item ${i.id}. Please send me a payment link with shipping.`;
   $('dText').value=txt;
   $('dMsgHead').textContent=SHOP.email?'Send this to '+SHOP.email+':':'Copy this message. The shop email will appear here soon.';
   const m=$('dMail');if(SHOP.email){m.style.display='inline-flex';m.href='mailto:'+SHOP.email+'?subject='+encodeURIComponent((i.sold?'Looking for: ':'Buying: ')+i.b+' '+i.n)+'&body='+encodeURIComponent(txt)}else m.style.display='none';
